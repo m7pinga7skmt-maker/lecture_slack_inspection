@@ -3,12 +3,23 @@
 description: slack inspection - ViolationDetector eval (PJT04 dataset)
 
 providers:
+  # - id: file://provider.py
+  #   label: decisions
+  #   config:
+  #     mode: decisions
+  #     workers: 4
   - id: file://provider.py
-    label: decisions
+    label: bedrock-micro
     config:
-      mode: decisions   # decisions（新方式）／luna（予備経路だけ）／llm_score（旧方式）
-      # model: gpt-6-luna   # 省略時は mode ごとの既定
-      workers: 4         # 同時に判定する数。スロットリングが出たら下げる
+      mode: bedrock
+      model: us.amazon.nova-micro-v1:0
+      workers: 4
+  - id: file://provider.py
+    label: bedrock-lite
+    config:
+      mode: bedrock
+      model: us.amazon.nova-lite-v1:0
+      workers: 4
       # prompts_from_head: true   # プロンプトを git の HEAD の版から読む（既定は作業ツリーの版）
 
 # 投稿の本文をそのままプロバイダーに渡す

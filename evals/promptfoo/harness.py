@@ -32,7 +32,8 @@ from openai import OpenAI  # noqa: E402
 
 import app_inspect.services.violation_detector as vd  # noqa: E402
 
-MODELS = {"decisions": "gpt-6-luna", "luna": "gpt-6-luna", "llm_score": "gpt-4o-mini"}
+MODELS = {"decisions": "gpt-6-luna", "luna": "gpt-6-luna", "llm_score": "gpt-4o-mini",
+          "bedrock": "us.amazon.nova-lite-v1:0"}
 ERROR_PREFIX = "LLM判定エラー"
 TRANSIENT_STATUS = {429, 500, 502, 503, 504}
 RETRY_WAIT_SEC = 3.0
@@ -43,6 +44,8 @@ PRICES = {
     ("decisions", "gpt-6-luna"): {"in": 0.10, "cached": 0.10, "out": 0.0},
     ("chat", "gpt-6-luna"): {"in": 0.10, "cached": 0.01, "out": 0.50},
     ("chat", "gpt-4o-mini"): {"in": 0.15, "cached": 0.075, "out": 0.60},
+    ("bedrock", "us.amazon.nova-micro-v1:0"): {"in": 0.035, "cached": 0.035, "out": 0.14},
+    ("bedrock", "us.amazon.nova-lite-v1:0"): {"in": 0.06, "cached": 0.06, "out": 0.24},
 }
 
 _tl = threading.local()
@@ -173,6 +176,38 @@ def get_client(prompts_from_head: bool = False) -> RecordingClient:
     return _client
 
 
+class RecordingBedrockClient:
+    """boto3 bedrock-runtime の代わり。converse のトークン数と時間を記録する"""
+
+    def __init__(self, real):
+        self._real = real
+
+    def converse(self, **kw):
+        t0 = time.time()
+        resp = self._real.converse(**kw)
+        u = resp.get("usage", {}) or {}
+        _calls().append({"api": "bedrock", "model": kw.get("modelId"),
+                         "in": u.get("inputTokens", 0), "cached": 0,
+                         "out": u.get("outputTokens", 0),
+                         "sec": round(time.time() - t0, 3)})
+        return resp
+
+
+_bedrock_client = None
+
+
+def get_bedrock_client(prompts_from_head: bool = False) -> RecordingBedrockClient:
+    global _bedrock_client
+    with _client_lock:
+        if _bedrock_client is None:
+            install_patches(prompts_from_head)
+            import boto3
+
+            _bedrock_client = RecordingBedrockClient(
+                boto3.client("bedrock-runtime", region_name="us-east-1"))
+    return _bedrock_client
+
+
 def cost_of(calls: list[dict]) -> float:
     total = 0.0
     for c in calls:
@@ -188,12 +223,14 @@ def detect(text: str, mode: str = "decisions", model: str | None = None, retries
            prompts_from_head: bool = False) -> dict:
     """本番の ViolationDetector で 1 投稿を判定し、評価用の結果を返す（判定の失敗は error に入る）"""
     model = model or MODELS[mode]
-    client = get_client(prompts_from_head)
+    client = None if mode == "bedrock" else get_client(prompts_from_head)
+    bedrock_client = get_bedrock_client(prompts_from_head) if mode == "bedrock" else None
     last_err = ""
     calls: list = []
     for attempt in range(retries + 1):
         _tl.calls = []
-        det = vd.ViolationDetector(openai_client=client, judge_model=model, detection_mode=mode)
+        det = vd.ViolationDetector(openai_client=client, judge_model=model, detection_mode=mode,
+                                   bedrock_client=bedrock_client)
         t0 = time.time()
         try:
             res = det.detect(text)
