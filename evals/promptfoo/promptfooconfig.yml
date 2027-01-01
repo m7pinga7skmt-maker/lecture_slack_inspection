@@ -9,10 +9,10 @@ providers:
   #     mode: decisions
   #     workers: 4
   - id: file://provider.py
-    label: bedrock-micro
+    label: bedrock-lite-translate
     config:
-      mode: bedrock
-      model: us.amazon.nova-micro-v1:0
+      mode: bedrock_translate
+      model: us.amazon.nova-lite-v1:0
       workers: 4
   - id: file://provider.py
     label: bedrock-lite

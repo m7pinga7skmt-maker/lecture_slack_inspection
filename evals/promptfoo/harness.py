@@ -33,7 +33,7 @@ from openai import OpenAI  # noqa: E402
 import app_inspect.services.violation_detector as vd  # noqa: E402
 
 MODELS = {"decisions": "gpt-6-luna", "luna": "gpt-6-luna", "llm_score": "gpt-4o-mini",
-          "bedrock": "us.amazon.nova-lite-v1:0"}
+          "bedrock": "us.amazon.nova-lite-v1:0", "bedrock_translate": "us.amazon.nova-lite-v1:0"}
 ERROR_PREFIX = "LLM判定エラー"
 TRANSIENT_STATUS = {429, 500, 502, 503, 504}
 RETRY_WAIT_SEC = 3.0
@@ -223,8 +223,8 @@ def detect(text: str, mode: str = "decisions", model: str | None = None, retries
            prompts_from_head: bool = False) -> dict:
     """本番の ViolationDetector で 1 投稿を判定し、評価用の結果を返す（判定の失敗は error に入る）"""
     model = model or MODELS[mode]
-    client = None if mode == "bedrock" else get_client(prompts_from_head)
-    bedrock_client = get_bedrock_client(prompts_from_head) if mode == "bedrock" else None
+    client = None if mode in ("bedrock", "bedrock_translate") else get_client(prompts_from_head)
+    bedrock_client = get_bedrock_client(prompts_from_head) if mode in ("bedrock", "bedrock_translate") else None
     last_err = ""
     calls: list = []
     for attempt in range(retries + 1):
