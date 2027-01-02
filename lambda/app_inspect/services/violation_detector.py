@@ -8,6 +8,7 @@ from functools import lru_cache
 import json
 import logging
 import os
+import time
 import re
 from dataclasses import dataclass
 from typing import Optional
@@ -449,6 +450,17 @@ class ViolationDetector:
         return self.bedrock_client
 
     def _converse_json(self, prompt: str, schema: dict, tool_name: str) -> dict:
+        last_error = None
+        for attempt in range(2):
+            try:
+                return self._converse_json_once(prompt, schema, tool_name)
+            except Exception as e:
+                last_error = e
+                if attempt == 0:
+                    time.sleep(1)
+        raise last_error
+
+    def _converse_json_once(self, prompt: str, schema: dict, tool_name: str) -> dict:
         client = self._get_bedrock_client()
         resp = client.converse(
             modelId=self.judge_model,
