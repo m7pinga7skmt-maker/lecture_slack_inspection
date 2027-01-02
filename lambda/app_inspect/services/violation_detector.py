@@ -490,6 +490,7 @@ class ViolationDetector:
         candidates_text = "\n".join(
             [
                 f"- {c.get('id', '')} {c.get('article') or ''} [{c.get('category') or ''}]: {c.get('content') or ''}"
+                f" keywords={c.get('keywords') or []} examples={c.get('examples') or []}"
                 for c in candidates
             ]
         )
