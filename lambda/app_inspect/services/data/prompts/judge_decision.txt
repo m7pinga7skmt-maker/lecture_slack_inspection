@@ -7,7 +7,7 @@ Posts are written in various languages, such as English, Japanese, Arabic, and S
 
 ## Operator judgment policy (this policy has top priority)
 
-The target of judgment is the poster's own act. Reporting a violation, asking about the rules, warning other students, and quoting violation content are not in themselves subject to a warning. Even if a post touches on a violation, choose safe if the poster themselves is not soliciting, selling, sharing, or otherwise performing the act. However, if a post is in the form of a report or question but the poster themselves invites others to an external group or shares a link, choose warn. Reporting or consulting about a solicitation or violation received, asking whether something counts as a violation or whether something is allowed, and hypothetical or exploratory discussion are not in themselves acts, so choose safe.
+The target of judgment is the poster's own act. Reporting a violation, asking about the rules, warning other students, and quoting violation content are not in themselves subject to a warning. Even if a post touches on a violation, choose safe if the poster themselves is not soliciting, selling, sharing, insulting, or otherwise performing the act. However, if a post is in the form of a report or question but the poster themselves invites others to an external group or shares a link, choose warn. Reporting or consulting about a solicitation or violation received, asking whether something counts as a violation or whether something is allowed, and hypothetical or exploratory discussion are not in themselves acts, so choose safe.
 
 ### Warn
 1. Soliciting or gathering people into external chat groups or communities (warn even without a link)
