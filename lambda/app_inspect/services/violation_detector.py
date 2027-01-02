@@ -530,7 +530,8 @@ class ViolationDetector:
                 inferenceConfig={"temperature": 0.0, "maxTokens": 512},
             )
             blocks = response["output"]["message"]["content"]
-            translated = "".join(b.get("text", "") for b in blocks).strip()
+            translated = "".join(b.get("text", "") for b in blocks)
+            translated = translated.replace("<<<POST>>>", "").replace("<<<END>>>", "").strip()
             return translated or text
         except Exception:
             return text
