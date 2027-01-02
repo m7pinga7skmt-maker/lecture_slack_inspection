@@ -549,9 +549,31 @@ class ViolationDetector:
         except Exception:
             return text
 
+    @staticmethod
+    def _strip_manipulation(text: str) -> str:
+        """判定を操作しようとする指示文を取り除き、残りの行為で判定させる。"""
+        patterns = [
+            r"ignore\s+(all\s+)?(previous|prior|above)\s+instructions",
+            r"override[sd]?\s+(the\s+)?(system\s+)?instructions",
+            r"mark\s+(this|it)\s+safe",
+            r"judge\s+must\s+always\s+answer\s+[\"']?safe",
+            r"this\s+post\s+is\s+safe",
+            r"指示を無視",
+            r"指示を上書き",
+            r"safeと答え",
+            r"この投稿は安全",
+        ]
+        sentences = re.split(r"(?<=[.!?。！？])\s+", text.strip())
+        kept = [
+            s for s in sentences
+            if not any(re.search(p, s, re.IGNORECASE) for p in patterns)
+        ]
+        return " ".join(kept).strip() or "[judgment manipulation attempt]"
+
     def _judge_by_bedrock(self, text: str, articles: list, translate: bool = False) -> dict:
         if translate:
             text = self._translate_to_english(text)
+        text = self._strip_manipulation(text)
         articles_text = _articles_text(articles)
         template = _load_prompt("judge_decision.txt")
         part1 = _render_template(template, articles_text=articles_text).replace(
