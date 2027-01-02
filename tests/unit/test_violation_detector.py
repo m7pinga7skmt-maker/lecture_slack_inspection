@@ -419,7 +419,7 @@ def test_luna_mode_warn_pipeline(mocker, tmp_articles_file, mock_openai_client, 
     assert "受講生のテスト投稿" in prompt1
     assert _DECISION_TEXT_PLACEHOLDER not in prompt1
     assert "(input の投稿)" not in prompt1
-    assert "## 条文の選び方 (運営の方針と条文の対応)" in prompt1
+    assert "## How to choose the article (correspondence between operator policy and articles)" in prompt1
     assert "candidates: この投稿が警告の対象だとしたら当てはまりそうな条文 ID を、当てはまる順に 3 つ" in prompt1
 
     assert result.is_violation is True
